@@ -10,7 +10,6 @@ require (
 	github.com/gliderlabs/ssh v0.3.8
 	github.com/google/go-cmp v0.7.0
 	github.com/google/uuid v1.6.0
-	github.com/metal-stack/metal-lib v0.24.1
 	github.com/sethvargo/go-password v0.4.0
 	github.com/stmcginnis/gofish v0.28.0
 	github.com/stretchr/testify v1.12.1
