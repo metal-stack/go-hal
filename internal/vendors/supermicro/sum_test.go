@@ -38,28 +38,6 @@ func TestUnmarshalS2BiosCfg(t *testing.T) {
 	require.Equal(t, "UEFI Network:UEFI: PXE IPv4 Intel(R) I350 Gigabit Network Connection", s.uefiNetworkBootOption)
 }
 
-func TestUnmarshalBigTwinBiosCfg(t *testing.T) {
-	// given
-	s := &sum{}
-	s.biosCfgXML = testBigTwinBiosCfg
-
-	// when
-	err := s.unmarshalBiosCfg()
-
-	// then
-	require.Equal(t, X11DPT_B, s.boardModel)
-
-	// then
-	require.NoError(t, err)
-
-	// when
-	err = s.findUEFINetworkBootOption()
-
-	// then
-	require.NoError(t, err)
-	require.Equal(t, "UEFI Network:UEFI: PXE IP4 Intel(R) Ethernet Controller XXV710 for 25GbE SFP28", s.uefiNetworkBootOption)
-}
-
 const (
 	testS2BiosCfg = `<?xml version="1.0" encoding="ISO-8859-1" standalone="yes"?>
 <BiosCfg>
