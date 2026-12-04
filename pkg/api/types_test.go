@@ -43,8 +43,10 @@ func TestGuessVendor(t *testing.T) {
 	for i := range tests {
 		tt := tests[i]
 		t.Run(tt.name, func(t *testing.T) {
-			if got := GuessVendor(tt.vendor); got != tt.want {
-				t.Errorf("GuessVendor() = %v, want %v", got, tt.want)
+			b := &Board{VendorString: tt.vendor}
+			b.GuessVendor()
+			if b.Vendor != tt.want {
+				t.Errorf("GuessVendor() = %v, want %v", b.Vendor, tt.want)
 			}
 		})
 	}
