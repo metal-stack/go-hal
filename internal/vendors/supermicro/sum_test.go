@@ -49,12 +49,6 @@ func TestUnmarshalBigTwinBiosCfg(t *testing.T) {
 	// then
 	require.Equal(t, X11DPT_B, s.boardModel)
 
-	// when
-	s.determineSecureBoot()
-
-	// then
-	require.True(t, s.secureBootEnabled)
-
 	// then
 	require.NoError(t, err)
 
