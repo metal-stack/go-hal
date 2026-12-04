@@ -20,8 +20,10 @@ import (
 type boardModel int
 
 const (
+	// Board is unknown
+	UNKNOWN_BOARD boardModel = iota
 	// Bigtwin
-	X11DPT_B boardModel = iota
+	X11DPT_B
 	// S2 Storage
 	X11SDV_8C_TP8F
 	// S3
@@ -46,6 +48,7 @@ const (
 
 var (
 	boardModels = map[string]boardModel{
+		"Unknown Supermicro Board": UNKNOWN_BOARD,
 		// Bigtwin
 		"X11DPT-B": X11DPT_B,
 		// S2 Storage
@@ -260,7 +263,7 @@ func newSum(sumBin, boardName string, log logger.Logger) (*sum, error) {
 	if ok {
 		sum.boardModel = bm
 	} else {
-		sum.boardModel = X11DPT_B
+		sum.boardModel = UNKNOWN_BOARD
 	}
 	return sum, nil
 }
