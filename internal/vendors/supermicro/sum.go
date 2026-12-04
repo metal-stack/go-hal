@@ -40,6 +40,8 @@ const (
 	H13SRH
 	// New storage machines
 	H13SSH
+	// GPU machine
+	X14SBGM
 )
 
 var (
@@ -64,6 +66,8 @@ var (
 		"H13SRH": H13SRH,
 		// New storage machines
 		"H13SSH": H13SSH,
+		// GPU machine
+		"X14SBGM": X14SBGM,
 	}
 
 	// SUM does not complain or fail if more boot options are given than actually available
