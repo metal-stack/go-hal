@@ -239,7 +239,6 @@ type sum struct {
 	boardModel            boardModel
 	boardName             string
 	uefiNetworkBootOption string
-	secureBootEnabled     bool
 	log                   logger.Logger
 }
 
@@ -278,26 +277,29 @@ func NewRemoteSum(sumBin, boardName, ip, user, password string, log logger.Logge
 // If returns whether machine needs to be rebooted or not.
 func (s *sum) ConfigureBIOS() (bool, error) {
 	firmware := kernel.Firmware()
+	secureBoot, err := kernel.SecureBootEnabled()
+	if err != nil {
+		return false, err
+	}
 	s.log.Infow("firmware", "is", firmware, "board", s.boardModel, "boardname", s.boardName)
 
 	// We must not configure the Bios if UEFI is already activated and the board is one of the following.
 	if firmware == kernel.EFI {
-		switch s.boardModel {
-		case X11SDV_8C_TP8F, X11SDD_8C_F, X12DPT_B6, X13DDW_A, X13SCD_F, H13SRD_F, H13SRH, H13SSH:
+		if _, ok := uefiBootXMLFragmentTemplates[s.boardModel]; !ok {
 			s.log.Infow("UEFI only board detected, skip bios configuration", "board", s.boardName, "model", s.boardModel)
 			return false, nil
 		}
 	}
 
-	err := s.prepare()
+	err = s.prepare()
 	if err != nil {
 		return false, err
 	}
-	s.log.Infow("firmware", "is", firmware, "board", s.boardModel, "boardname", s.boardName, "secureboot", s.secureBootEnabled)
+	s.log.Infow("firmware", "is", firmware, "board", s.boardModel, "boardname", s.boardName, "secureboot", secureBoot)
 
 	// Secureboot can be set for specific bigtwins, called CSM Support in the bios
 	// This is so far only possible on these machines, detection requires sum call which downloads the bios.xml
-	if firmware == kernel.EFI && s.secureBootEnabled {
+	if firmware == kernel.EFI && secureBoot {
 		return false, nil
 	}
 
@@ -314,9 +316,8 @@ func (s *sum) ConfigureBIOS() (bool, error) {
 func (s *sum) EnsureBootOrder(bootloaderID string) error {
 	s.bootloaderID = bootloaderID
 
-	switch s.boardModel {
-	case X13DDW_A, X12DPT_B6, X13SCD_F, H13SRD_F, H13SRH, H13SSH:
-		s.log.Infow("GPU board detected, skip bios modification", "board", s.boardName)
+	if _, ok := bootOrderXMLFragmentTemplates[s.boardModel]; !ok {
+		s.log.Infow("Board which does not need bios modification detected, skip bios modification", "board", s.boardName)
 		return nil
 	}
 
@@ -353,8 +354,6 @@ func (s *sum) prepare() error {
 		return fmt.Errorf("unable to unmarshal BIOS configuration:\n%s %w", s.biosCfgXML, err)
 	}
 
-	s.determineSecureBoot()
-
 	return s.findUEFINetworkBootOption()
 }
 
@@ -374,28 +373,6 @@ func (s *sum) getCurrentBiosCfg() error {
 
 	s.biosCfgXML = string(bb)
 	return nil
-}
-
-func (s *sum) determineSecureBoot() {
-	if s.boardModel == X11SDV_8C_TP8F || s.boardModel == X11SDD_8C_F { // secure boot option is not available in S2 BIOS
-		return
-	}
-	for _, menu := range s.biosCfg.Menus {
-		if menu.Name != "Security" {
-			continue
-		}
-		for _, m := range menu.Menus {
-			if m.Name != "SMC Secure Boot Configuration" {
-				continue
-			}
-			for _, setting := range m.Settings {
-				if setting.Name == "Secure Boot" {
-					s.secureBootEnabled = setting.SelectedOption == "Enabled"
-					return
-				}
-			}
-		}
-	}
 }
 
 func (s *sum) unmarshalBiosCfg() error {
