@@ -157,7 +157,9 @@ func (c *APIClient) BoardInfo() (*api.Board, error) {
 	}
 	for _, chass := range chassis {
 		switch chass.ChassisType {
-		case schemas.RackMountChassisType, schemas.SledChassisType, schemas.BladeChassisType, schemas.ComponentChassisType:
+		case schemas.ComponentChassisType:
+			c.log.Warnw("ignoring component chassis type")
+		case schemas.RackMountChassisType, schemas.SledChassisType, schemas.BladeChassisType:
 			power, err := chass.Power()
 			var powerMetric *api.PowerMetric
 			var powerSupplies []api.PowerSupply
@@ -508,7 +510,9 @@ func (c *APIClient) BMC() (*api.BMC, error) {
 
 	for _, chass := range chassis {
 		switch chass.ChassisType {
-		case schemas.RackMountChassisType, schemas.SledChassisType, schemas.BladeChassisType, schemas.ComponentChassisType:
+		case schemas.ComponentChassisType:
+			c.log.Warnw("ignoring component chassis type")
+		case schemas.RackMountChassisType, schemas.SledChassisType, schemas.BladeChassisType:
 			bmc.ChassisPartNumber = chass.PartNumber
 			bmc.ChassisPartSerial = chass.SerialNumber
 
