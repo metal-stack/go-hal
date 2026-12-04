@@ -160,10 +160,12 @@ func (c *APIClient) BoardInfo() (*api.Board, error) {
 		case schemas.ComponentChassisType:
 			c.log.Warnw("ignoring component chassis type")
 		case schemas.RackMountChassisType, schemas.SledChassisType, schemas.BladeChassisType:
+			var (
+				powerMetric   *api.PowerMetric
+				powerSupplies []api.PowerSupply
+			)
 			power, err := chass.Power()
-			var powerMetric *api.PowerMetric
-			var powerSupplies []api.PowerSupply
-			if err != nil {
+			if err != nil || power == nil {
 				c.log.Warnw("ignoring power detection", "error", err)
 			} else {
 				for _, pc := range power.PowerControl {
@@ -194,7 +196,7 @@ func (c *APIClient) BoardInfo() (*api.Board, error) {
 			c.log.Debugw("got chassis",
 				"Manufacturer", manufacturer, "Model", model, "Name", chass.Name,
 				"PartNumber", chass.PartNumber, "SerialNumber", chass.SerialNumber,
-				"BiosVersion", biosVersion, "led", chass.IndicatorLED) //nolint:staticcheck
+				"BiosVersion", biosVersion, "led", chass.LocationIndicatorActive)
 
 			var (
 				bmc *api.BMC
