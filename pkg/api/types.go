@@ -220,15 +220,24 @@ var (
 func (v Vendor) String() string { return vendors[v] }
 
 // GuessVendor will try to guess from vendor string
-func GuessVendor(vendor string) Vendor {
+func (board *Board) GuessVendor() {
 	for _, v := range allVendors {
-		givenVendor := strings.TrimSpace(strings.ToLower(vendor))
+		givenVendor := strings.TrimSpace(strings.ToLower(board.VendorString))
 		possibleVendor := strings.TrimSpace(strings.ToLower(v.String()))
 		if strings.Contains(givenVendor, possibleVendor) {
-			return v
+			board.Vendor = v
+			return
+		}
+
+		if board.BMC != nil {
+			bmcVendor := strings.TrimSpace(strings.ToLower(board.BMC.BoardMfg))
+			if strings.Contains(bmcVendor, possibleVendor) {
+				board.Vendor = v
+				return
+			}
 		}
 	}
-	return VendorUnknown
+	board.Vendor = VendorUnknown
 }
 
 func (b *Board) String() string {

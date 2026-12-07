@@ -28,7 +28,7 @@ func InBand(log logger.Logger) (hal.InBand, error) {
 	if err != nil {
 		b = api.VagrantBoard
 	}
-	b.Vendor = api.GuessVendor(b.VendorString)
+	b.GuessVendor()
 	log.Debugw("connect", "vendor", b)
 	switch b.Vendor {
 	case api.VendorLenovo:
@@ -59,7 +59,7 @@ func OutBand(ip string, ipmiPort int, user, password string, log logger.Logger, 
 	if err != nil {
 		return nil, fmt.Errorf("unable to get board info via redfish for ip:%s user:%s error:%w", ip, user, err)
 	}
-	b.Vendor = api.GuessVendor(b.VendorString)
+	b.GuessVendor()
 	log.Debugw("connect", "board", b)
 	switch b.Vendor {
 	case api.VendorLenovo:
