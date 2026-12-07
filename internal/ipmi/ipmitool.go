@@ -225,7 +225,7 @@ func (i *Ipmitool) Run(args ...string) (string, error) {
 // GetFru returns the Field Replaceable Unit information
 func (i *Ipmitool) GetFru() (Fru, error) {
 	config := &Fru{}
-	cmdOutput, err := i.Run("fru")
+	cmdOutput, err := i.Run("fru", "print", "0") // Ensure to report only the first entry which should be the motherboard
 	if err != nil {
 		return *config, fmt.Errorf("unable to execute ipmitool 'fru':%v %w", cmdOutput, err)
 	}
