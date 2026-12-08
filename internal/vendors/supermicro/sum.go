@@ -284,10 +284,6 @@ func NewRemoteSum(sumBin, boardName, ip, user, password string, log logger.Logge
 // If returns whether machine needs to be rebooted or not.
 func (s *sum) ConfigureBIOS() (bool, error) {
 	firmware := kernel.Firmware()
-	secureBoot, err := kernel.SecureBootEnabled()
-	if err != nil {
-		return false, err
-	}
 	s.log.Infow("firmware", "is", firmware, "board", s.boardModel, "boardname", s.boardName)
 
 	// We must not configure the Bios if UEFI is already activated and the board is one of the following.
@@ -298,10 +294,12 @@ func (s *sum) ConfigureBIOS() (bool, error) {
 		}
 	}
 
-	err = s.prepare()
+	err := s.prepare()
 	if err != nil {
 		return false, err
 	}
+
+	secureBoot := s.secureBootEnabled(firmware)
 	s.log.Infow("firmware", "is", firmware, "board", s.boardModel, "boardname", s.boardName, "secureboot", secureBoot)
 
 	// Secureboot can be set for specific bigtwins, called CSM Support in the bios
@@ -362,6 +360,46 @@ func (s *sum) prepare() error {
 	}
 
 	return s.findUEFINetworkBootOption()
+}
+
+// secureBootEnabled reports whether secure boot is enabled. The "Secure Boot" setting
+// from the BIOS configuration fetched by prepare() is authoritative because older boards
+// like the X11DPT-B report the setting there, whereas the SecureBoot efivar only reflects
+// the effective state (enabled setting plus enrolled platform key) and requires efivarfs.
+// The efivar is consulted additionally when booted in EFI mode; read errors are ignored.
+func (s *sum) secureBootEnabled(firmware kernel.FirmwareMode) bool {
+	if s.determineSecureBoot() {
+		return true
+	}
+	if firmware != kernel.EFI {
+		return false
+	}
+	enabled, err := kernel.SecureBootEnabled()
+	if err != nil {
+		s.log.Infow("unable to read secure boot state from efivars, relying on bios configuration", "error", err)
+		return false
+	}
+	return enabled
+}
+
+// determineSecureBoot returns whether the "Secure Boot" setting is enabled in the parsed BIOS configuration.
+func (s *sum) determineSecureBoot() bool {
+	for _, menu := range s.biosCfg.Menus {
+		if menu.Name != "Security" {
+			continue
+		}
+		for _, m := range menu.Menus {
+			if m.Name != "SMC Secure Boot Configuration" {
+				continue
+			}
+			for _, setting := range m.Settings {
+				if setting.Name == "Secure Boot" {
+					return setting.SelectedOption == "Enabled"
+				}
+			}
+		}
+	}
+	return false
 }
 
 func (s *sum) getCurrentBiosCfg() error {
