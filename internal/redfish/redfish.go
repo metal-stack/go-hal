@@ -12,7 +12,6 @@ import (
 
 	"github.com/metal-stack/go-hal"
 	"github.com/metal-stack/go-hal/pkg/logger"
-	"github.com/metal-stack/metal-lib/pkg/pointer"
 
 	"github.com/metal-stack/go-hal/pkg/api"
 	"github.com/stmcginnis/gofish"
@@ -173,11 +172,30 @@ func (c *APIClient) BoardInfo() (*api.Board, error) {
 					if pm.AverageConsumedWatts == nil && pm.IntervalInMin == nil {
 						continue
 					}
+					var (
+						averageConsumedWatts float32
+						intervalInMin        float32
+						maxConsumedWatts     float32
+						minConsumedWatts     float32
+					)
+					if pm.AverageConsumedWatts != nil {
+						averageConsumedWatts = *pm.AverageConsumedWatts
+					}
+					if pm.IntervalInMin != nil {
+						intervalInMin = float32(*pm.IntervalInMin)
+					}
+					if pm.MaxConsumedWatts != nil {
+						maxConsumedWatts = *pm.MaxConsumedWatts
+					}
+					if pm.MinConsumedWatts != nil {
+						minConsumedWatts = *pm.MinConsumedWatts
+					}
+
 					powerMetric = &api.PowerMetric{
-						AverageConsumedWatts: pointer.SafeDeref(pm.AverageConsumedWatts),
-						IntervalInMin:        float32(pointer.SafeDeref(pm.IntervalInMin)),
-						MaxConsumedWatts:     pointer.SafeDeref(pm.MaxConsumedWatts),
-						MinConsumedWatts:     pointer.SafeDeref(pm.MinConsumedWatts),
+						AverageConsumedWatts: averageConsumedWatts,
+						IntervalInMin:        intervalInMin,
+						MaxConsumedWatts:     maxConsumedWatts,
+						MinConsumedWatts:     minConsumedWatts,
 					}
 					c.log.Debugw("power consumption", "metrics", powerMetric)
 					break
