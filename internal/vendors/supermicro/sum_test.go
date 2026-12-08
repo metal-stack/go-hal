@@ -3,6 +3,7 @@ package supermicro
 import (
 	"testing"
 
+	"github.com/metal-stack/go-hal/internal/kernel"
 	"github.com/metal-stack/go-hal/pkg/logger"
 	"github.com/stretchr/testify/require"
 )
@@ -36,6 +37,39 @@ func TestUnmarshalS2BiosCfg(t *testing.T) {
 	// then
 	require.NoError(t, err)
 	require.Equal(t, "UEFI Network:UEFI: PXE IPv4 Intel(R) I350 Gigabit Network Connection", s.uefiNetworkBootOption)
+}
+
+func TestUnmarshalBigTwinBiosCfg(t *testing.T) {
+	// given
+	s, _ := newSum("/bin/true", "X11DPT-B", logger.New())
+	s.biosCfgXML = testBigTwinBiosCfg
+
+	// when
+	err := s.unmarshalBiosCfg()
+
+	// then
+	require.NoError(t, err)
+	require.Equal(t, X11DPT_B, s.boardModel)
+	require.True(t, s.determineSecureBoot())
+	require.True(t, s.secureBootEnabled(kernel.BIOS))
+
+	// when
+	err = s.findUEFINetworkBootOption()
+
+	// then
+	require.NoError(t, err)
+	require.Equal(t, "UEFI Network:UEFI: PXE IP4 Intel(R) Ethernet Controller XXV710 for 25GbE SFP28", s.uefiNetworkBootOption)
+}
+
+func TestDetermineSecureBootS2(t *testing.T) {
+	// given
+	s, _ := newSum("/bin/true", "X11SDV-8C-TP8F", logger.New())
+	s.biosCfgXML = testS2BiosCfg
+	require.NoError(t, s.unmarshalBiosCfg())
+
+	// then
+	require.False(t, s.determineSecureBoot())
+	require.False(t, s.secureBootEnabled(kernel.BIOS))
 }
 
 const (
