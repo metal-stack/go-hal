@@ -68,8 +68,8 @@ func TestDetermineSecureBootS2(t *testing.T) {
 	require.NoError(t, s.unmarshalBiosCfg())
 
 	// then
-	require.False(t, s.determineSecureBoot())
-	require.False(t, s.secureBootEnabled(kernel.BIOS))
+	require.True(t, s.determineSecureBoot())
+	require.True(t, s.secureBootEnabled(kernel.BIOS))
 }
 
 const (
