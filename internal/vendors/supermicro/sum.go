@@ -384,6 +384,9 @@ func (s *sum) secureBootEnabled(firmware kernel.FirmwareMode) bool {
 
 // determineSecureBoot returns whether the "Secure Boot" setting is enabled in the parsed BIOS configuration.
 func (s *sum) determineSecureBoot() bool {
+	if s.boardModel == X11SDV_8C_TP8F || s.boardModel == X11SDD_8C_F { // secure boot option is not available in S2 BIOS
+		return true
+	}
 	for _, menu := range s.biosCfg.Menus {
 		if menu.Name != "Security" {
 			continue
